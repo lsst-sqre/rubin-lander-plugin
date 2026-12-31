@@ -1,3 +1,5 @@
+"""Lander parser plugin for documents that use the lsstdoc LaTeX class."""
+
 from __future__ import annotations
 
 import datetime as dt

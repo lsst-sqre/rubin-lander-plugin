@@ -1,3 +1,5 @@
+"""Test the rubinlander package's version."""
+
 from rubinlander import __version__
 
 
