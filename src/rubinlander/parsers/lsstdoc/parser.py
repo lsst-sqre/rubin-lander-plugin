@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 from logging import getLogger
 from typing import List, Optional
 
@@ -34,7 +34,7 @@ class LsstDocParser(Parser):
         else:
             github_metadata = GitHubMetadata()
 
-        metadata = DocumentMetadata(
+        return DocumentMetadata(
             title=self._parse_title(tex_source),
             authors=LsstDocParser._parse_author(tex_source),
             date_modified=self._parse_date(tex_source),
@@ -46,7 +46,6 @@ class LsstDocParser(Parser):
             license_identifier=github_metadata.license_id,
             full_text=full_text,
         )
-        return metadata
 
     def _parse_title(self, tex_source: str) -> str:
         """Parse the title command from the lsstdoc."""
@@ -58,7 +57,7 @@ class LsstDocParser(Parser):
             LaTeXCommandElement(name="long_title", required=True, bracket="{"),
         )
 
-        parsed_titles = [_ for _ in command.parse(tex_source)]
+        parsed_titles = list(command.parse(tex_source))
         if len(parsed_titles) == 0:
             logger.warning("lsstdoc has no title")
             title = ""
@@ -89,7 +88,7 @@ class LsstDocParser(Parser):
             "author",
             LaTeXCommandElement(name="authors", required=True, bracket="{"),
         )
-        parsed_commands = [_ for _ in command.parse(tex_source)]
+        parsed_commands = list(command.parse(tex_source))
         if len(parsed_commands) == 0:
             logger.warning("lsstdoc has no author")
             authors: List[Person] = []
@@ -131,13 +130,13 @@ class LsstDocParser(Parser):
         )
         return Person(name=name)
 
-    def _parse_date(self, tex_source: str) -> Optional[datetime.datetime]:
+    def _parse_date(self, tex_source: str) -> Optional[dt.datetime]:
         r"""Parse the ``\date`` command as a datetime."""
         command = LaTeXCommand(
             "date",
             LaTeXCommandElement(name="content", required=True, bracket="{"),
         )
-        parsed = [_ for _ in command.parse(tex_source)]
+        parsed = list(command.parse(tex_source))
         if len(parsed) == 0:
             logger.warning("lsstdoc has no date command")
             return None
@@ -149,7 +148,7 @@ class LsstDocParser(Parser):
         #     return None
         if command_content is not None and command_content != r"\today":
             try:
-                doc_datetime = datetime.datetime.strptime(
+                doc_datetime = dt.datetime.strptime(
                     command_content, "%Y-%m-%d"
                 )
                 # Assume Noon LSST project time (Pacific) given a precise
@@ -157,8 +156,7 @@ class LsstDocParser(Parser):
                 project_tz = tz.gettz("US/Pacific")
                 doc_datetime = doc_datetime.replace(hour=12, tzinfo=project_tz)
                 # Normalize to UTC
-                doc_datetime = doc_datetime.astimezone(tz.UTC)
-                return doc_datetime
+                return doc_datetime.astimezone(tz.UTC)
             except ValueError:
                 logger.warning(
                     "Could not parse a datetime from lsstdoc date command: %r",
@@ -167,10 +165,9 @@ class LsstDocParser(Parser):
 
         # Fallback to parsing from Git
         try:
-            doc_datetime = self.git_repository.compute_date_modified(
+            return self.git_repository.compute_date_modified(
                 extensions=["tex", "bib", "pdf", "jpg", "png", "csv"]
             )
-            return doc_datetime
         except Exception:
             return None
 
@@ -180,7 +177,7 @@ class LsstDocParser(Parser):
             "setDocRef",
             LaTeXCommandElement(name="handle", required=True, bracket="{"),
         )
-        parsed = [_ for _ in command.parse(tex_source)]
+        parsed = list(command.parse(tex_source))
         if len(parsed) == 0:
             logger.warning("lsstdoc has no setDocRef")
             return None
@@ -193,7 +190,7 @@ class LsstDocParser(Parser):
             "setDocAbstract",
             LaTeXCommandElement(name="abstract", required=True, bracket="{"),
         )
-        parsed = [_ for _ in command.parse(tex_source)]
+        parsed = list(command.parse(tex_source))
         if len(parsed) == 0:
             logger.warning("lsstdoc has no abstract")
             return None
