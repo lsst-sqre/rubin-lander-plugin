@@ -1,9 +1,8 @@
-"""Test rubinlander.parsers.lsstdoc with test data based on DMTN-131.
-"""
+"""Test rubinlander.parsers.lsstdoc with test data based on DMTN-131."""
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -30,8 +29,9 @@ def test_dmtn131(monkeypatch: MonkeyPatch) -> None:
     parser = LsstDocParser(root_tex_path)
 
     assert parser.metadata.title == "When clouds might be good for LSST"
-    assert parser.metadata.authors[0].name == "William O’Mullane"
-    assert parser.metadata.date_modified == datetime.datetime(
+    # pandoc turns the apostrophe in the author's name into U+2019.
+    assert parser.metadata.authors[0].name == "William O’Mullane"  # noqa: RUF001
+    assert parser.metadata.date_modified == dt.datetime(
         2019, 10, 9, 19, 0, tzinfo=tz.UTC
     )
     assert parser.metadata.identifier == "DMTN-131"

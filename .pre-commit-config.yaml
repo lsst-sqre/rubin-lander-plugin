@@ -1,6 +1,23 @@
+# Each hook repository is pinned to a commit, because a tag can be moved.
+# The "frozen" comment names the tag of that commit. Dependabot updates the
+# commit and the comment together. To update the hooks by hand, run:
+#
+#   prek autoupdate --freeze --cooldown-days 7 \
+#     --exclude-tag '*-{alpha,beta,rc}*' \
+#     --exclude-tag '*[0-9]{a,b,rc}[0-9]*' \
+#     --exclude-tag '*.dev[0-9]*'
+#
+# Without "--freeze", prek replaces the commits with tags. "--cooldown-days"
+# skips a tag that is less than seven days old, and the "--exclude-tag"
+# patterns skip pre-release tags.
+#
+# That command doesn't change the black version in the
+# "additional_dependencies" of the blacken-docs hook. When you update the
+# hooks by hand, also set it to a black release that is at least seven days
+# old.
 repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v2.5.0
+  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
   hooks:
   - id: check-yaml
   - id: check-toml
@@ -8,37 +25,21 @@ repos:
   - id: trailing-whitespace
 
 - repo: https://github.com/Lucas-C/pre-commit-hooks-markup
-  rev: v1.0.0
+  rev: 501f3d60cee13c712492103343bc23efdc7b3d1f  # frozen: v1.0.1
   hooks:
   - id: rst-linter
     files: (README\.rst)|(CHANGELOG\.rst)
 
-- repo: https://github.com/asottile/seed-isort-config
-  rev: v1.9.4
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
   hooks:
-  - id: seed-isort-config
-    args: [--exclude=docs/.*\.py, --application-directories, src]
+  - id: ruff-check
+    args: [--fix, --exit-non-zero-on-fix]
+  - id: ruff-format
 
-- repo: https://github.com/timothycrosley/isort
-  rev: 4.3.21-2
-  hooks:
-  - id: isort
-    additional_dependencies:
-      - toml
-
-- repo: https://github.com/ambv/black
-  rev: 19.10b0
-  hooks:
-  - id: black
-
-- repo: https://github.com/asottile/blacken-docs
-  rev: v1.5.0-1
+- repo: https://github.com/adamchainz/blacken-docs
+  rev: a4325452c78e8296e792485f8d447ead5d9f8f09  # frozen: 1.21.0
   hooks:
   - id: blacken-docs
-    additional_dependencies: [black==19.10b0]
+    additional_dependencies: [black==26.12.0]
     args: [-l, "79", -t, py37]
-
-- repo: https://gitlab.com/pycqa/flake8
-  rev: 3.7.9
-  hooks:
-  - id: flake8
