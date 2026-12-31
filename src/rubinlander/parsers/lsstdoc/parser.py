@@ -105,10 +105,12 @@ class LsstDocParser(Parser):
             # Split content into list of individual authors
             authors = []
             for part in content.split(","):
-                part = part.strip()
+                # The stripped value replaces the loop variable on purpose.
+                part = part.strip()  # noqa: PLW2901
                 if "and" in part:
                     for split_part in part.split("and"):
-                        split_part = split_part.strip()
+                        # As above, for each name around an "and".
+                        split_part = split_part.strip()  # noqa: PLW2901
                         if len(split_part) > 0:
                             authors.append(
                                 LsstDocParser._parse_individual_author(
@@ -146,11 +148,11 @@ class LsstDocParser(Parser):
         command_content = parsed[-1]["content"].strip()
 
         # Try to parse a date from the \date command
-        # if command_content == r"\today":
-        #     return None
         if command_content is not None and command_content != r"\today":
             try:
-                doc_datetime = dt.datetime.strptime(
+                # The datetime is naive only until the replace() call below
+                # sets its time zone.
+                doc_datetime = dt.datetime.strptime(  # noqa: DTZ007
                     command_content, "%Y-%m-%d"
                 )
                 # Assume Noon LSST project time (Pacific) given a precise
@@ -203,7 +205,9 @@ class LsstDocParser(Parser):
 
 
 def prep_lsstdoc_latex(content: str) -> str:
-    return "\n".join((LSSTDOC_MACROS, content))
+    # str.join raises TypeError if content is not a string, where an f-string
+    # would format it, so the join stays.
+    return "\n".join((LSSTDOC_MACROS, content))  # noqa: FLY002
 
 
 class GitHubMetadata(BaseModel):
@@ -230,7 +234,11 @@ class GitHubMetadata(BaseModel):
             The initialized `GitHubMetadata` resource.
         """
         try:
-            r = requests.get(
+            # TODO(DM-57552): add a timeout. Without one, this request can
+            # wait without limit. A timeout raises requests.Timeout, which the
+            # handler below doesn't catch, so adding one changes how this
+            # method fails.
+            r = requests.get(  # noqa: S113
                 f"https://api.github.com/repos/{owner}/{repo}",
                 headers={"Accept": "application/vnd.github.v3+json"},
             )

@@ -29,7 +29,8 @@ def test_dmtn131(monkeypatch: MonkeyPatch) -> None:
     parser = LsstDocParser(root_tex_path)
 
     assert parser.metadata.title == "When clouds might be good for LSST"
-    assert parser.metadata.authors[0].name == "William O’Mullane"
+    # pandoc turns the apostrophe in the author's name into U+2019.
+    assert parser.metadata.authors[0].name == "William O’Mullane"  # noqa: RUF001
     assert parser.metadata.date_modified == dt.datetime(
         2019, 10, 9, 19, 0, tzinfo=tz.UTC
     )
