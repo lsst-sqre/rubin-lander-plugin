@@ -29,7 +29,7 @@ Lint hooks
 
 prek runs the hooks in ``.pre-commit-config.yaml``.
 prek is a replacement for pre-commit that reads the same configuration file.
-After ``make init``, the hooks run on each commit.
+After ``make init``, prek runs the hooks on each commit.
 To run every hook on all files, run the ``lint`` tox environment, or prek itself::
 
     tox run -e lint
@@ -52,12 +52,14 @@ Without ``--freeze`` it replaces the commits with tags, and without the ``--excl
 
 The hooks are at their versions from 2020, and the ``lint`` environment doesn't pass on a current Python version.
 The flake8 hook names a repository on GitLab that no longer exists, so prek stops before it runs any hook.
+For the same reason a commit made after ``make init`` is rejected, until that hook is pointed at a repository that exists; ``git commit --no-verify`` skips the hooks.
 The black, blacken-docs, isort and flake8 hooks at these versions also fail to install or to run on Python 3.14.
 
 Dependency updates
 ------------------
 
 Dependabot opens one pull request each month for the hooks in ``.pre-commit-config.yaml`` (the ``pre-commit`` updates), in which it changes the commit and the comment of each pin together.
-It also opens weekly pull requests for the ``github-actions``, ``pip`` and ``npm`` updates.
+``.github/dependabot.yml`` also has weekly ``github-actions``, ``pip`` and ``npm`` entries.
+Only the ``pip`` entry has files to update at present, because the repository has no workflows and no ``package.json``.
 Each of these version updates waits seven days after a release.
 Dependabot security updates don't wait.
