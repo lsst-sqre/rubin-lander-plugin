@@ -24,6 +24,13 @@ exclude = ["src/rubinlander/parsers/lsstdoc/lsstmacros.py"]
 [tool.ruff.lint.isort]
 known-first-party = ["rubinlander", "tests"]
 
+[tool.ruff.lint.pyupgrade]
+# The package supports Python 3.7 and defines a Pydantic model. Pydantic
+# evaluates a model's annotations at run time, where "list[str]" needs Python
+# 3.9 and "str | None" needs Python 3.10, so keep typing.List and
+# typing.Optional. Remove this setting when the Python floor is 3.10 or later.
+keep-runtime-typing = true
+
 [tool.coverage.run]
 parallel = true
 branch = true
