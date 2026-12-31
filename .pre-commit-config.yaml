@@ -10,9 +10,14 @@
 # Without "--freeze", prek replaces the commits with tags. "--cooldown-days"
 # skips a tag that is less than seven days old, and the "--exclude-tag"
 # patterns skip pre-release tags.
+#
+# That command doesn't change the black version in the
+# "additional_dependencies" of the blacken-docs hook. When you update the
+# hooks by hand, also set it to a black release that is at least seven days
+# old.
 repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: 1057813c2ff113312dafe793061cdb100db67f54  # frozen: v2.5.0
+  rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
   hooks:
   - id: check-yaml
   - id: check-toml
@@ -20,40 +25,21 @@ repos:
   - id: trailing-whitespace
 
 - repo: https://github.com/Lucas-C/pre-commit-hooks-markup
-  rev: 537259376f1423d02d1738f5d7535e8f657998dd  # frozen: v1.0.0
+  rev: 501f3d60cee13c712492103343bc23efdc7b3d1f  # frozen: v1.0.1
   hooks:
   - id: rst-linter
     files: (README\.rst)|(CHANGELOG\.rst)
 
-- repo: https://github.com/asottile/seed-isort-config
-  rev: e84b0b51bf671bb72114633d7beffce5bc3422fe  # frozen: v1.9.4
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
   hooks:
-  - id: seed-isort-config
-    args: [--exclude=docs/.*\.py, --application-directories, src]
+  - id: ruff-check
+    args: [--fix, --exit-non-zero-on-fix]
+  - id: ruff-format
 
-- repo: https://github.com/timothycrosley/isort
-  rev: cd9c2f6e70196bd429d0179635e0fac2d034ac5e  # frozen: 4.3.21-2
-  hooks:
-  - id: isort
-    additional_dependencies:
-      - toml
-
-- repo: https://github.com/ambv/black
-  rev: 6bedb5c58a7d8c25aa9509f8217bc24e9797e90d  # frozen: 19.10b0
-  hooks:
-  - id: black
-
-- repo: https://github.com/asottile/blacken-docs
-  rev: 3c902cf0dd790e8c8bec0de7bf0ed5be81690af0  # frozen: v1.5.0-1
+- repo: https://github.com/adamchainz/blacken-docs
+  rev: a4325452c78e8296e792485f8d447ead5d9f8f09  # frozen: 1.21.0
   hooks:
   - id: blacken-docs
-    additional_dependencies: [black==19.10b0]
+    additional_dependencies: [black==26.12.0]
     args: [-l, "79", -t, py37]
-
-# The flake8 repository on GitLab no longer exists, so this hook cannot be
-# installed from this URL. The commit is the one that the 3.7.9 tag has in
-# https://github.com/PyCQA/flake8.
-- repo: https://gitlab.com/pycqa/flake8
-  rev: ee2920d775df18481d638c2da084d229d56f95b9  # frozen: 3.7.9
-  hooks:
-  - id: flake8

@@ -8,31 +8,21 @@ build-backend = 'setuptools.build_meta'
 
 [tool.setuptools_scm]
 
-[tool.black]
-line-length = 79
-target-version = ['py38']
-exclude = '''
-/(
-    \.eggs
-  | \.git
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | _build
-  | build
-  | dist
-  | node_modules
-)/
-'''
-# Use single-quoted strings so TOML treats the string like a Python r-string
-# Multi-line strings are implicitly treated by black as regular expressions
+# The lint rules and the formatter settings are in ruff-shared.toml, which is a
+# copy of the file in the square_pypi_package template of
+# https://github.com/lsst/templates. Only the settings that are specific to
+# this package belong here.
+[tool.ruff]
+extend = "ruff-shared.toml"
+target-version = "py37"
 
-[tool.isort]
-include_trailing_comma = true
-multi_line_output = 3
-known_first_party = "rubinlander"
-known_third_party = ["dateutil", "lander", "pydantic", "requests", "setuptools"]
-skip = ["docs/conf.py"]
+[tool.ruff.lint]
+# This module holds one long string of LaTeX macros, so it is kept out of the
+# lint rules, as it was with flake8. ruff format still covers it.
+exclude = ["src/rubinlander/parsers/lsstdoc/lsstmacros.py"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rubinlander", "tests"]
 
 [tool.coverage.run]
 parallel = true
