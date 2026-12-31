@@ -1,5 +1,4 @@
-"""Test rubinlander.parsers.lsstdoc with test data based on DMTN-131.
-"""
+"""Test rubinlander.parsers.lsstdoc with test data based on DMTN-131."""
 
 from __future__ import annotations
 

@@ -83,7 +83,7 @@ class LsstDocParser(Parser):
 
         Into::
 
-           ['A. Author', 'B. Author', 'C. Author']
+           ["A. Author", "B. Author", "C. Author"]
         """
         command = LaTeXCommand(
             "author",
@@ -161,8 +161,7 @@ class LsstDocParser(Parser):
                 return doc_datetime
             except ValueError:
                 logger.warning(
-                    "Could not parse a datetime from "
-                    "lsstdoc date command: %r",
+                    "Could not parse a datetime from lsstdoc date command: %r",
                     command_content,
                 )
 
