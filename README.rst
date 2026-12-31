@@ -24,16 +24,31 @@ To set up a development environment, run this command in a Python virtual enviro
 
 It installs the package in editable mode, installs tox and prek, and installs the hooks in ``.pre-commit-config.yaml`` as Git hooks.
 
-Lint hooks
-----------
+Linting and formatting
+----------------------
 
-prek runs the hooks in ``.pre-commit-config.yaml``.
+ruff lints and formats the Python code.
+prek runs ruff and the other hooks in ``.pre-commit-config.yaml``.
 prek is a replacement for pre-commit that reads the same configuration file.
 After ``make init``, prek runs the hooks on each commit.
 To run every hook on all files, run the ``lint`` tox environment, or prek itself::
 
     tox run -e lint
     prek run --all-files
+
+To run only the linter or only the formatter::
+
+    prek run ruff-check --all-files
+    prek run ruff-format --all-files
+
+The ``ruff-check`` hook applies the fixes that ruff marks as safe.
+When a hook changes a file, it fails; add the changes and run it again.
+prek installs each hook in its own environment, with a Python version that the hook supports, so the hooks don't depend on the Python version of the development environment.
+
+The ruff configuration is in two files.
+``ruff-shared.toml`` is a copy of the shared ruff configuration for PyPI packages, from the ``square_pypi_package`` template in https://github.com/lsst/templates.
+Don't edit it; to update it, replace it with the template's current file.
+The ``[tool.ruff]`` tables in ``pyproject.toml`` extend that file with the settings that are specific to this package.
 
 Each hook repository is pinned to a commit, with the tag of that commit in a comment (``rev: <commit SHA>  # frozen: <tag>``), because a tag can be moved.
 The pin covers the hook repository only.
@@ -50,10 +65,8 @@ This command moves each hook to its newest tag that is at least seven days old a
 Don't run ``prek autoupdate`` without these options.
 Without ``--freeze`` it replaces the commits with tags, and without the ``--exclude-tag`` patterns it takes a pre-release when that is the newest tag.
 
-The hooks are at their versions from 2020, and the ``lint`` environment doesn't pass on a current Python version.
-The flake8 hook names a repository on GitLab that no longer exists, so prek stops before it runs any hook.
-For the same reason a commit made after ``make init`` is rejected, until that hook is pointed at a repository that exists; ``git commit --no-verify`` skips the hooks.
-The black, blacken-docs, isort and flake8 hooks at these versions also fail to install or to run on Python 3.14.
+The ``blacken-docs`` hook names a black version in its ``additional_dependencies``, which that command doesn't change.
+When you update the hooks by hand, also set it to a black release that is at least seven days old.
 
 Dependency updates
 ------------------
