@@ -1,6 +1,18 @@
+# Each hook repository is pinned to a commit, because a tag can be moved.
+# The "frozen" comment names the tag of that commit. Dependabot updates the
+# commit and the comment together. To update the hooks by hand, run:
+#
+#   prek autoupdate --freeze --cooldown-days 7 \
+#     --exclude-tag '*-{alpha,beta,rc}*' \
+#     --exclude-tag '*[0-9]{a,b,rc}[0-9]*' \
+#     --exclude-tag '*.dev[0-9]*'
+#
+# Without "--freeze", prek replaces the commits with tags. "--cooldown-days"
+# skips a tag that is less than seven days old, and the "--exclude-tag"
+# patterns skip pre-release tags.
 repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v2.5.0
+  rev: 1057813c2ff113312dafe793061cdb100db67f54  # frozen: v2.5.0
   hooks:
   - id: check-yaml
   - id: check-toml
@@ -8,37 +20,40 @@ repos:
   - id: trailing-whitespace
 
 - repo: https://github.com/Lucas-C/pre-commit-hooks-markup
-  rev: v1.0.0
+  rev: 537259376f1423d02d1738f5d7535e8f657998dd  # frozen: v1.0.0
   hooks:
   - id: rst-linter
     files: (README\.rst)|(CHANGELOG\.rst)
 
 - repo: https://github.com/asottile/seed-isort-config
-  rev: v1.9.4
+  rev: e84b0b51bf671bb72114633d7beffce5bc3422fe  # frozen: v1.9.4
   hooks:
   - id: seed-isort-config
     args: [--exclude=docs/.*\.py, --application-directories, src]
 
 - repo: https://github.com/timothycrosley/isort
-  rev: 4.3.21-2
+  rev: cd9c2f6e70196bd429d0179635e0fac2d034ac5e  # frozen: 4.3.21-2
   hooks:
   - id: isort
     additional_dependencies:
       - toml
 
 - repo: https://github.com/ambv/black
-  rev: 19.10b0
+  rev: 6bedb5c58a7d8c25aa9509f8217bc24e9797e90d  # frozen: 19.10b0
   hooks:
   - id: black
 
 - repo: https://github.com/asottile/blacken-docs
-  rev: v1.5.0-1
+  rev: 3c902cf0dd790e8c8bec0de7bf0ed5be81690af0  # frozen: v1.5.0-1
   hooks:
   - id: blacken-docs
     additional_dependencies: [black==19.10b0]
     args: [-l, "79", -t, py37]
 
+# The flake8 repository on GitLab no longer exists, so this hook cannot be
+# installed from this URL. The commit is the one that the 3.7.9 tag has in
+# https://github.com/PyCQA/flake8.
 - repo: https://gitlab.com/pycqa/flake8
-  rev: 3.7.9
+  rev: ee2920d775df18481d638c2da084d229d56f95b9  # frozen: 3.7.9
   hooks:
   - id: flake8
